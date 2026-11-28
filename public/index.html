@@ -449,8 +449,6 @@
       </div>
     </div>
 
-    <p class="muted" style="text-align:center;margin-top:18px">👀 <span id="visitCount">…</span></p>
-
     <div id="confetti" aria-hidden="true"></div>
 
     <script>
@@ -1073,11 +1071,5 @@
         newGame();
       })();
     </script>
-    <script>
-    fetch('/api/stats').then(function (r) { return r.json(); }).then(function (st) {
-      var el = document.getElementById('visitCount');
-      if (el) el.textContent = st.visitors + ' personne' + (st.visitors > 1 ? 's' : '') + ' ont déjà ouvert ce jeu';
-    }).catch(function () {});
-  </script>
-</body>
+  </body>
 </html>

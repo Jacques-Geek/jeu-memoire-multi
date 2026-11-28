@@ -36,7 +36,13 @@ app.get('/', (req, res, next) => {
   saveStats();
   next();
 });
-app.get('/api/stats', (req, res) => res.json({ visits: stats.visits, visitors: stats.visitors, rooms: rooms.size }));
+// Statistiques PRIVEES : seul celui qui connait la cle STATS_KEY (variable
+// d'environnement Render, jamais dans le code ni sur GitHub) peut les voir.
+const STATS_KEY = process.env.STATS_KEY || '';
+app.get('/api/stats', (req, res) => {
+  if (!STATS_KEY || req.query.key !== STATS_KEY) return res.status(403).json({ error: 'Acces refuse.' });
+  res.json({ visits: stats.visits, visitors: stats.visitors, rooms: rooms.size });
+});
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (req, res) => res.json({ ok: true, rooms: rooms.size }));
 // Petit état public (sans pseudo) utile pour vérifier le déploiement.
