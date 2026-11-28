@@ -160,7 +160,7 @@ wss.on('connection', (ws) => {
     if (msg.type === 'createRoom') {
       removePlayer(ws); // un joueur = une seule salle à la fois
       const pseudo = String(msg.pseudo || 'Joueur').trim().slice(0, 20) || 'Joueur';
-      const level = LEVELS[msg.level] ? msg.level : 'facile';
+      const level = 'difficile'; // en ligne : toujours Difficile (10 paires)
       const code = newCode();
       const playerId = newId();
       const room = {

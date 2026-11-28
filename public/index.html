@@ -360,7 +360,7 @@
       <div class="online-panel" id="onlinePanel" hidden>
         <div id="onlineHome">
           <h2>En ligne — 2 joueurs</h2>
-          <p>Joue contre un ami, chacun sur son appareil. L'hôte choisit le niveau ci-dessus, puis partage le code.</p>
+          <p>Joue contre un ami, chacun sur son appareil. En ligne, le niveau est toujours Difficile (10 paires). L'hôte crée la partie, puis partage le code.</p>
           <div class="online-row">
             <input id="onlinePseudo" type="text" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" />
           </div>
@@ -1052,7 +1052,7 @@
           online.pseudo = myPseudo();
           setOnlineStatus("Connexion…");
           connectWS().then(function () {
-            wsSend({ type: "createRoom", pseudo: online.pseudo, level: level });
+            wsSend({ type: "createRoom", pseudo: online.pseudo, level: "difficile" });
           }).catch(function () { setOnlineStatus("Connexion impossible. Vérifie ta connexion et réessaie.", true); });
         });
         onlineEls.joinBtn.addEventListener("click", function () {
