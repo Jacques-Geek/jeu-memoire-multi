@@ -7,6 +7,7 @@
 const express = require('express');
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
 const { WebSocketServer } = require('ws');
 
 const app = express();
@@ -21,6 +22,21 @@ const LEVELS = {
   difficile: { label: 'Difficile', pairs: 10 },
 };
 
+// Compteur de visites : combien de personnes ont ouvert le jeu.
+// Un cookie anonyme (jmv) distingue un nouveau visiteur d'un rechargement.
+// Sauvegardé dans stats.json (remis à zéro à chaque redéploiement Render).
+const STATS_FILE = path.join(__dirname, 'stats.json');
+let stats = { visits: 0, visitors: 0 };
+try { const saved = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')); stats.visits = saved.visits || 0; stats.visitors = saved.visitors || 0; } catch {}
+function saveStats() { try { fs.writeFileSync(STATS_FILE, JSON.stringify(stats)); } catch {} }
+app.get('/', (req, res, next) => {
+  stats.visits += 1;
+  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=').map(decodeURIComponent)).filter((p) => p[0]));
+  if (!cookies.jmv) { stats.visitors += 1; res.cookie('jmv', newId(), { maxAge: 365 * 24 * 60 * 60 * 1000, httpOnly: true }); }
+  saveStats();
+  next();
+});
+app.get('/api/stats', (req, res) => res.json({ visits: stats.visits, visitors: stats.visitors, rooms: rooms.size }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (req, res) => res.json({ ok: true, rooms: rooms.size }));
 // Petit état public (sans pseudo) utile pour vérifier le déploiement.
